@@ -379,6 +379,21 @@ def dashboard(state: dict) -> tuple[pd.DataFrame, dict] | None:
     if not months:
         st.info("Select at least one month.")
         return
+    report_type = st.selectbox("Report", ["EPA averages", "Site statistics", "Question averages", "Monthly progress", "Assessment PGY", "Download reports"], key="dashboard_report_type")
+    if report_type == "Site statistics":
+        from epa_site_statistics_ui import render_site_statistics
+        # Keep the full residency reference cohort even when a resident is
+        # selected for display, or that resident has no scores in this period.
+        cohort_rows = filter_rows(rows, academic_year=year, start_month=start_month,
+                                  months=months, date_basis=basis, form_ids=form_ids or None)
+        site_context = report_context(state, year, start_month, months, basis, cohort_rows)
+        site_context["forms_label"] = ", ".join(state["forms"][fid]["name"] for fid in form_ids) if form_ids else "All forms"
+        render_site_statistics(state, cohort_rows, basis, scored_rows=rows,
+                               resident_keys=resident_keys,
+                               selection_key=[year, start_month, months, basis, form_ids],
+                               context=site_context, workbook_bytes=workbook_bytes,
+                               csv_bytes=csv_bytes)
+        return selected, report_context(state, year, start_month, months, basis, selected)
     if selected.empty:
         st.info("No recognized evaluations match these filters.")
         return
@@ -408,7 +423,6 @@ def dashboard(state: dict) -> tuple[pd.DataFrame, dict] | None:
     counters[1].metric("Forms", selected["form_id"].nunique())
     counters[2].metric("Evaluations", selected["record_id"].nunique())
     counters[3].metric("Scored ratings", int(selected["status"].eq("scored").sum()))
-    report_type = st.selectbox("Report", ["EPA averages", "Question averages", "Monthly progress", "Assessment PGY", "Download reports"], key="dashboard_report_type")
     if report_type == "EPA averages":
         has_links = any(value.get("confirmed") and value.get("questions")
                         for value in state["settings"].get("appd_question_maps", {}).values())

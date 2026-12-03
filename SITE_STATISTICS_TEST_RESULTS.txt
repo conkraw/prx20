@@ -1,0 +1,25 @@
+EPA Tracker site statistics validation
+December 2, 2026
+
+Result: 187 passed in 12.55 seconds.
+
+Validated against Streamlit 1.66.1 and pandas 3.1.0, matching the app's existing requirements.
+
+Suites:
+tests/test_site_statistics.py
+tests/test_site_statistics_ui.py
+tests/test_requested_averaging.py
+tests/test_start_dates_and_visible_averages.py
+tests/test_performance_ui.py
+tests/test_all_residents_pdf.py
+tests/test_pdf_ui.py
+tests/test_comment_link_defaults_ui.py
+tests/test_remembered_resident_links.py
+
+The new feature contributes 20 calculation tests and 12 UI/export tests.
+The UI suite includes a real Streamlit AppTest of report selection, same-PGY and full-residency percentiles, and preparing the Excel download.
+All fixtures contain invented residents and scores. The live encrypted archive was not loaded or modified.
+
+Only one existing runtime file changed: epa_tracker.py.
+Two runtime modules were added: epa_site_statistics.py and epa_site_statistics_ui.py.
+Existing dependencies, archive schema, scoring functions, APPD conversion rules and resident-linking modules are unchanged.
